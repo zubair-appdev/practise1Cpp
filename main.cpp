@@ -1,6 +1,7 @@
 #include <iostream>
 #include <cstring>
 #include <memory>
+#include <vector>
 
 using namespace std;
 
@@ -165,7 +166,7 @@ public:
 
     ~food()
     {
-        cout<<"food is completed\n";
+        cout<<foodItem<<" is completed\n";
     }
 
 private:
@@ -273,6 +274,43 @@ int main()
 //    b4 = move(b3);
 //    b4.print();
 
+    //Packet parsing of 12 bytes
+
+//    | Bytes | Field   | Size | Notes                  |
+//    | ----- | ------- | ---- | ---------------------- |
+//    | 0–1   | Header  | 2    | start marker           |
+//    | 2–5   | Integer | 4    | little-endian          |
+//    | 6–9   | Float   | 4    | IEEE 754 little-endian |
+//    | 10–11 | Footer  | 2    | end marker             |
+
+    vector<uint8_t> rawData = { 0xAA,0x55,
+                                0x39,0x30,0x00,0x00,
+                                0x9A,0x99,0x19,0x42,
+                                0x55,0xAA};
+
+    cout<<hex<<static_cast<int>(rawData[1])<<endl;
+
+    uint32_t value;
+    memcpy(&value,rawData.data()+2,4); //memcpy works for little endian only
+
+    uint32_t bigEndValue = (rawData[2] << 24) |
+                           (rawData[3] << 16) |
+                           (rawData[4] << 8) | rawData[5];
+
+    cout<<dec<<bigEndValue<<" :bigEndian"<<endl;
+
+    uint32_t littleEndValue = (rawData[5] << 24) |
+                           (rawData[4] << 16) |
+                           (rawData[3] << 8) | rawData[2];
+
+    cout<<dec<<littleEndValue<<" :littleEndian"<<endl;
+
+    float decValue;
+    memcpy(&decValue,rawData.data()+6,4);
+
+    //30 39 00 00 are bytes - little endian
+    cout<<dec<<value<<" "<<decValue<<endl;
+
     cout<<" ######################################## "<<endl;
     person p1;
     p1.age = 23;
@@ -319,14 +357,6 @@ int main()
 
     cout<<endl;
 
-    food f1("Biriyani");
-
-    {
-        Human male("zubair",&f1);
-    }
-
-    Human female("chasmi",&f1);
-
 
     //Calling Singleton instance
     //Without calling constructor things again we can use rem
@@ -349,6 +379,16 @@ int main()
 
     Lion l2("Scar");
     l2.acquirePower(&junglePower);
+
+    //Aggregate example
+    food f1("Chapati");
+
+    {
+        Human male("zubair",&f1);
+    }
+
+    Human female("chasmi",&f1);
+
 
     return 0;
 }
